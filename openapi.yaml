@@ -1,0 +1,157 @@
+openapi: 3.0.3
+info:
+  title: Shared Goal Tracker API
+  description: |
+    Сервер «Копилка на общую цель».
+    Сценарий 1 — участники вносят взносы в общую копилку.
+    Сценарий 2 — сервер считает прогресс к цели и доли участников.
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000
+    description: Локальный запуск (Docker / npm start)
+
+paths:
+  /api/health:
+    get:
+      summary: Проверка работоспособности
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+
+  /api/goal:
+    post:
+      summary: Установить целевую сумму копилки
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [goal]
+              properties:
+                goal:
+                  type: number
+                  example: 1000
+      responses:
+        '201':
+          description: Цель установлена
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  goal:
+                    type: number
+        '400':
+          description: Неверное тело запроса (goal должен быть положительным числом)
+
+  /api/participants:
+    post:
+      summary: Добавить участника
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, name]
+              properties:
+                id:
+                  type: string
+                  example: a
+                name:
+                  type: string
+                  example: Алиса
+      responses:
+        '201':
+          description: Участник добавлен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Participant'
+        '400':
+          description: Не указаны id или name
+
+  /api/contributions:
+    post:
+      summary: Внести взнос
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [participantId, amount]
+              properties:
+                participantId:
+                  type: string
+                  example: a
+                amount:
+                  type: number
+                  example: 200
+      responses:
+        '201':
+          description: Взнос принят
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Contribution'
+        '400':
+          description: Неверные participantId или amount
+
+  /api/summary:
+    get:
+      summary: Сводка по копилке (прогресс и доли)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Summary'
+
+components:
+  schemas:
+    Participant:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+
+    Contribution:
+      type: object
+      properties:
+        participantId: { type: string }
+        amount: { type: number }
+
+    Summary:
+      type: object
+      properties:
+        goal:
+          type: number
+          example: 1000
+        total:
+          type: number
+          example: 200
+        remaining:
+          type: number
+          example: 800
+        progressPercent:
+          type: number
+          example: 20
+        perParticipant:
+          type: object
+          additionalProperties: { type: number }
+          example: { a: 200 }
+        shares:
+          type: object
+          additionalProperties: { type: number }
+          example: { a: 1 }
