@@ -44,3 +44,4 @@ Swagger UI: https://zlata-cod.github.io/shared-goal-tracker/
 
 - .github/workflows/ci.yml — при Pull Request запускаются две независимые проверки: Tests и Lint.
 - .github/workflows/deploy.yml — при push в main (или merge PR): собирается Docker-образ и публикуется в ghcr.io (доступен для скачивания без авторизации); папка docs/ публикуется в GitHub Pages как Swagger UI.
+
