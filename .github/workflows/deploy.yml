@@ -20,7 +20,6 @@ name: Publish Docker image
 runs-on: ubuntu-latest
 steps:
 - uses: actions/checkout@v4
-
   - name: Compute lowercase image name
     id: img
     run: echo "name=ghcr.io/￼{{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
@@ -48,7 +47,6 @@ name: github-pages
 url: ${{ steps.deployment.outputs.page_url }}
 steps:
 - uses: actions/checkout@v4
-
   - name: Setup Node.js
     uses: actions/setup-node@v4
     with:
