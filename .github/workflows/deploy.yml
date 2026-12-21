@@ -1,60 +1,77 @@
 name: Deploy
 
 on:
-  push:
-    branches: [main]
+push:
+branches: [main]
 
 permissions:
-  contents: read
-  packages: write
-  pages: write
-  id-token: write
+contents: read
+packages: write
+pages: write
+id-token: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: true
+group: pages
+cancel-in-progress: true
 
 jobs:
-  publish-image:
-    name: Publish Docker image
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
+publish-image:
+name: Publish Docker image
+runs-on: ubuntu-latest
+steps:
+- uses: actions/checkout@v4
 
-      - name: Compute lowercase image name
-        id: img
-        run: echo "name=ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+  - name: Compute lowercase image name
+    id: img
+    run: echo "name=ghcr.io/￼{{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
 
-      - name: Log in to ghcr.io
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+  - name: Log in to ghcr.io
+    uses: docker/login-action@v3
+    with:
+      registry: ghcr.io
+      username: ${{ github.actor }}
+      password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and push
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          push: true
-          tags: |
-            ${{ steps.img.outputs.name }}:latest
-            ${{ steps.img.outputs.name }}:${{ github.sha }}
+  - name: Build and push
+    uses: docker/build-push-action@v5
+    with:
+      context: .
+      push: true
+      tags: |
+        ${{ steps.img.outputs.name }}:latest
+        ￼{{ github.sha }}
+deploy-pages:
+name: Deploy application and Swagger UI to Pages
+runs-on: ubuntu-latest
+environment:
+name: github-pages
+url: ${{ steps.deployment.outputs.page_url }}
+steps:
+- uses: actions/checkout@v4
 
-  deploy-pages:
-    name: Deploy Swagger UI to Pages
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v4
+  - name: Setup Node.js
+    uses: actions/setup-node@v4
+    with:
+      node-version: 20
 
-      - name: Upload docs artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: docs
+  - name: Install frontend dependencies
+    working-directory: frontend
+    run: npm install
 
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+  - name: Build frontend
+    working-directory: frontend
+    run: npm run build
+
+  - name: Add Swagger documentation
+    run: |
+      mkdir -p frontend/dist/docs
+      cp -R docs/. frontend/dist/docs/
+
+  - name: Upload Pages artifact
+    uses: actions/upload-pages-artifact@v3
+    with:
+      path: frontend/dist
+
+  - name: Deploy to GitHub Pages
+    id: deployment
+    uses: actions/deploy-pages@v4
